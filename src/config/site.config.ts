@@ -7,7 +7,7 @@ export const siteConfig = {
   
   // Thông tin server
   serverName: "MUVIETNAM2005.COM",
-  serverVersion: "99B",
+  serverVersion: "Season 1.0",
   serverIP: "127.0.0.1",
   serverPort: "55900",
   

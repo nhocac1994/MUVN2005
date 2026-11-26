@@ -3,7 +3,7 @@
   "gameTitle": "Mu Online 99b",
   "gameSubtitle": "MU cổ, đúng chất hoài niệm",
   "serverName": "MU 99b",
-  "serverVersion": "99b",
+  "serverVersion": "Season 1.0",
   "phone": "086546666",
   "email": "support@muvietnam2005.com",
   "address": "Việt Nam",
@@ -144,7 +144,7 @@
   },
   "serverInfo": {
     "name": "MU 99b",
-    "version": "99b",
+    "version": "Season 1.0",
     "expRate": "100%",
     "dropRate": "5%"
   },

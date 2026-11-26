@@ -57,12 +57,6 @@ export default function Footer() {
               {t('footer.disclaimer')}
             </p>
             <p className="we-footer-notice">{t('footer.notice')}</p>
-            <p className="we-footer-powered">
-              {t('footer.powered')}{' '}
-              <a href="https://mumges.org" target="_blank" rel="noopener noreferrer">
-                mumges.org
-              </a>
-            </p>
           </div>
 
           <div className="we-footer-social">

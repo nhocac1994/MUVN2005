@@ -74,7 +74,6 @@ const messages = {
     'footer.disclaimer': 'Trang web này không liên kết hoặc được Webzen Inc. chứng nhận.',
     'footer.notice':
       'Server hoạt động phi thương mại, phục vụ mục đích nghiên cứu, học tập kỹ thuật và duy trì cộng đồng đam mê MU Online. Mọi hình ảnh, thương hiệu thuộc về Webzen.',
-    'footer.powered': 'Phát triển bởi',
     'side.server': 'Thông tin máy chủ',
     'side.version': 'Phiên bản',
     'side.exp': 'Kinh nghiệm',
@@ -189,7 +188,6 @@ const messages = {
     'footer.disclaimer': 'This website is not affiliated with or endorsed by Webzen Inc.',
     'footer.notice':
       'This server is non-commercial, for research, technical learning, and sustaining the MU Online community. All images and trademarks belong to Webzen.',
-    'footer.powered': 'Developed by',
     'side.server': 'Server Info',
     'side.version': 'Version',
     'side.exp': 'Experience',
