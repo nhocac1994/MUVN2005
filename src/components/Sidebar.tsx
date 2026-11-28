@@ -98,10 +98,10 @@ export default function Sidebar() {
     const loadStats = async () => {
       try {
         const res = await fetch('/api/server/stats', { cache: 'no-store' });
-        if (!res.ok) return;
-        const json = await res.json();
+        const json = await res.json().catch(() => null);
         const raw = json?.data ?? json;
-        if (cancelled || !raw) return;
+        if (cancelled || !raw || typeof raw !== 'object') return;
+        // API (backend) đã trả số = thật + boost — dùng trực tiếp, không cộng lại
         setLiveStats({
           accountCount: toNonNegInt(raw.accountCount ?? raw.totalAccounts),
           characterCount: toNonNegInt(raw.characterCount ?? raw.totalCharacters),
@@ -109,7 +109,7 @@ export default function Sidebar() {
           onlineCount: toNonNegInt(raw.onlineCount ?? raw.onlinePlayers),
         });
       } catch {
-        /* giữ boost nếu API lỗi */
+        /* fallback boost bên dưới */
       }
     };
     loadStats();
@@ -145,16 +145,20 @@ export default function Sidebar() {
   const dropRate =
     config?.serverInfo?.dropRate || config.dropRate || staticCfg.dropRate || 'x99';
 
-  // Số ảo (statsBoost) + số thật từ API
+  // Ưu tiên số từ API (đã = thật + boost trên backend). Fallback: statsBoost local/config.
   const boost = config.statsBoost || staticCfg.statsBoost;
-  const accountCount =
-    toNonNegInt(liveStats?.accountCount) + toNonNegInt(boost?.totalAccounts);
-  const characterCount =
-    toNonNegInt(liveStats?.characterCount) + toNonNegInt(boost?.totalCharacters);
-  const guildCount =
-    toNonNegInt(liveStats?.guildCount) + toNonNegInt(boost?.totalGuilds);
-  const onlineCount =
-    toNonNegInt(liveStats?.onlineCount) + toNonNegInt(boost?.onlinePlayers);
+  const accountCount = liveStats
+    ? liveStats.accountCount
+    : toNonNegInt(boost?.totalAccounts);
+  const characterCount = liveStats
+    ? liveStats.characterCount
+    : toNonNegInt(boost?.totalCharacters);
+  const guildCount = liveStats
+    ? liveStats.guildCount
+    : toNonNegInt(boost?.totalGuilds);
+  const onlineCount = liveStats
+    ? liveStats.onlineCount
+    : toNonNegInt(boost?.onlinePlayers);
 
   return (
     <aside className="we-sidebar-col">
