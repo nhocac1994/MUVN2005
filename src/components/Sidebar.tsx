@@ -109,7 +109,7 @@ export default function Sidebar() {
           setLiveStats(null);
           return;
         }
-        // Chỉ lấy số THẬT từ API — sẽ cộng statsBoost khi render
+        // Backend /api/stats đã trả data = thật + boost — dùng trực tiếp, không cộng lại
         setLiveStats({
           accountCount: toNonNegInt(raw.accountCount ?? raw.totalAccounts),
           characterCount: toNonNegInt(raw.characterCount ?? raw.totalCharacters),
@@ -153,16 +153,20 @@ export default function Sidebar() {
   const dropRate =
     config?.serverInfo?.dropRate || config.dropRate || staticCfg.dropRate || 'x99';
 
-  // Hiển thị = số thật (API) + số ảo (statsBoost trong config)
+  // API đã cộng boost sẵn. Fallback tạm: chỉ statsBoost nếu API lỗi.
   const boost = config.statsBoost || staticCfg.statsBoost;
-  const accountCount =
-    toNonNegInt(liveStats?.accountCount) + toNonNegInt(boost?.totalAccounts);
-  const characterCount =
-    toNonNegInt(liveStats?.characterCount) + toNonNegInt(boost?.totalCharacters);
-  const guildCount =
-    toNonNegInt(liveStats?.guildCount) + toNonNegInt(boost?.totalGuilds);
-  const onlineCount =
-    toNonNegInt(liveStats?.onlineCount) + toNonNegInt(boost?.onlinePlayers);
+  const accountCount = liveStats
+    ? liveStats.accountCount
+    : toNonNegInt(boost?.totalAccounts);
+  const characterCount = liveStats
+    ? liveStats.characterCount
+    : toNonNegInt(boost?.totalCharacters);
+  const guildCount = liveStats
+    ? liveStats.guildCount
+    : toNonNegInt(boost?.totalGuilds);
+  const onlineCount = liveStats
+    ? liveStats.onlineCount
+    : toNonNegInt(boost?.onlinePlayers);
 
   return (
     <aside className="we-sidebar-col">

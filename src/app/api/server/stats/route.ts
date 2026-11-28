@@ -3,8 +3,8 @@ import { getBackendBaseUrl, getBackendUrl } from '@/config/backend.config';
 import { securityMiddleware } from '@/lib/security-middleware';
 
 /**
- * Proxy số liệu THẬT từ backend.
- * Việc cộng statsBoost (ảo) do Sidebar / frontend đảm nhiệm.
+ * Proxy thống kê server.
+ * Backend Windows dùng GET /api/stats (đã = số thật + statsBoost).
  */
 export async function GET(request: NextRequest) {
   try {
@@ -25,7 +25,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const backendResponse = await fetch(getBackendUrl('/api/server/stats'), {
+    // Backend đang chạy: /api/stats (không phải /api/server/stats)
+    const backendResponse = await fetch(getBackendUrl('/api/stats'), {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' },
       cache: 'no-store',
@@ -33,14 +34,38 @@ export async function GET(request: NextRequest) {
     });
 
     const text = await backendResponse.text();
-    let payload: unknown = null;
+    let payload: Record<string, unknown> = {};
     try {
-      payload = JSON.parse(text);
+      payload = JSON.parse(text) as Record<string, unknown>;
     } catch {
-      payload = { success: false, message: 'Backend trả về không phải JSON' };
+      return NextResponse.json(
+        { success: false, message: 'Backend trả về không phải JSON' },
+        { status: 502 }
+      );
     }
 
-    return NextResponse.json(payload, {
+    // Chuẩn hóa key cho Sidebar (accountCount / totalAccounts)
+    const data = (payload.data && typeof payload.data === 'object'
+      ? (payload.data as Record<string, unknown>)
+      : {}) as Record<string, unknown>;
+
+    const normalized = {
+      success: payload.success !== false,
+      message: payload.message,
+      meta: payload.meta,
+      data: {
+        accountCount: Number(data.accountCount ?? data.totalAccounts ?? 0),
+        characterCount: Number(data.characterCount ?? data.totalCharacters ?? 0),
+        guildCount: Number(data.guildCount ?? data.totalGuilds ?? 0),
+        onlineCount: Number(data.onlineCount ?? data.onlinePlayers ?? 0),
+        totalAccounts: Number(data.totalAccounts ?? data.accountCount ?? 0),
+        totalCharacters: Number(data.totalCharacters ?? data.characterCount ?? 0),
+        totalGuilds: Number(data.totalGuilds ?? data.guildCount ?? 0),
+        onlinePlayers: Number(data.onlinePlayers ?? data.onlineCount ?? 0),
+      },
+    };
+
+    return NextResponse.json(normalized, {
       status: backendResponse.ok ? 200 : backendResponse.status,
       headers: { 'Cache-Control': 'no-store' },
     });
