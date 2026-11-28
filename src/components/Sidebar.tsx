@@ -65,11 +65,25 @@ function formatCount(n: number | null | undefined): string {
   return n.toLocaleString('vi-VN');
 }
 
+type ServerStats = {
+  accountCount: number;
+  characterCount: number;
+  guildCount: number;
+  onlineCount: number;
+};
+
+function toNonNegInt(n: unknown): number {
+  const v = Number(n);
+  if (!Number.isFinite(v) || v < 0) return 0;
+  return Math.floor(v);
+}
+
 export default function Sidebar() {
   const { t } = useI18n();
   const [config, setConfig] = useState<SiteConfig>(siteConfigStatic as unknown as SiteConfig);
   const [events, setEvents] = useState<EventConfig[]>([]);
   const [now, setNow] = useState<Date | null>(null);
+  const [liveStats, setLiveStats] = useState<ServerStats | null>(null);
 
   useEffect(() => {
     getSiteConfig().then((c) => { if (c) setConfig({ ...siteConfigStatic, ...c } as SiteConfig); });
@@ -77,6 +91,33 @@ export default function Sidebar() {
 
   useEffect(() => {
     getEventsConfig().then((evs) => { if (evs && evs.length > 0) setEvents(evs); });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadStats = async () => {
+      try {
+        const res = await fetch('/api/server/stats', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const raw = json?.data ?? json;
+        if (cancelled || !raw) return;
+        setLiveStats({
+          accountCount: toNonNegInt(raw.accountCount ?? raw.totalAccounts),
+          characterCount: toNonNegInt(raw.characterCount ?? raw.totalCharacters),
+          guildCount: toNonNegInt(raw.guildCount ?? raw.totalGuilds),
+          onlineCount: toNonNegInt(raw.onlineCount ?? raw.onlinePlayers),
+        });
+      } catch {
+        /* giữ boost nếu API lỗi */
+      }
+    };
+    loadStats();
+    const poll = setInterval(loadStats, 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(poll);
+    };
   }, []);
 
   useEffect(() => {
@@ -104,15 +145,20 @@ export default function Sidebar() {
   const dropRate =
     config?.serverInfo?.dropRate || config.dropRate || staticCfg.dropRate || 'x99';
 
+  // Số ảo (statsBoost) + số thật từ API
   const boost = config.statsBoost || staticCfg.statsBoost;
-  const accountCount = boost?.totalAccounts;
-  const characterCount = boost?.totalCharacters;
-  const guildCount = boost?.totalGuilds;
-  const onlineCount = boost?.onlinePlayers;
+  const accountCount =
+    toNonNegInt(liveStats?.accountCount) + toNonNegInt(boost?.totalAccounts);
+  const characterCount =
+    toNonNegInt(liveStats?.characterCount) + toNonNegInt(boost?.totalCharacters);
+  const guildCount =
+    toNonNegInt(liveStats?.guildCount) + toNonNegInt(boost?.totalGuilds);
+  const onlineCount =
+    toNonNegInt(liveStats?.onlineCount) + toNonNegInt(boost?.onlinePlayers);
 
   return (
     <aside className="we-sidebar-col">
-      {/* Thông tin server — lấy từ site-config (serverInfo + statsBoost) */}
+      {/* Thông tin server — rate từ config; số liệu = API thật + statsBoost (ảo) */}
       <div className="we-box">
         <div className="we-box-head">{t('side.server')}</div>
         <div className="we-box-body">
