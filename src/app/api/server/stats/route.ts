@@ -1,52 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBackendBaseUrl, getBackendUrl } from '@/config/backend.config';
-import { getLocalSiteConfig } from '@/lib/remote-fallback';
 import { securityMiddleware } from '@/lib/security-middleware';
 
-function toNonNegInt(n: unknown): number {
-  const v = Number(n);
-  if (!Number.isFinite(v) || v < 0) return 0;
-  return Math.floor(v);
-}
-
-function readLocalBoost() {
-  const cfg = getLocalSiteConfig() as {
-    statsBoost?: {
-      totalAccounts?: number;
-      totalCharacters?: number;
-      totalGuilds?: number;
-      onlinePlayers?: number;
-    };
-  };
-  const b = cfg.statsBoost || {};
-  return {
-    totalAccounts: toNonNegInt(b.totalAccounts),
-    totalCharacters: toNonNegInt(b.totalCharacters),
-    totalGuilds: toNonNegInt(b.totalGuilds),
-    onlinePlayers: toNonNegInt(b.onlinePlayers),
-  };
-}
-
-function boostOnlyResponse() {
-  const boost = readLocalBoost();
-  return NextResponse.json({
-    success: true,
-    data: {
-      accountCount: boost.totalAccounts,
-      characterCount: boost.totalCharacters,
-      guildCount: boost.totalGuilds,
-      onlineCount: boost.onlinePlayers,
-      boost,
-      source: 'boost-only',
-    },
-  });
-}
-
 /**
- * Proxy thống kê server.
- * - Backend mới (có field real/boost): dùng nguyên response (đã cộng).
- * - Backend cũ (chỉ số thật): cộng thêm statsBoost local.
- * - Backend lỗi / thiếu BACKEND_API_URL: chỉ trả boost.
+ * Proxy số liệu THẬT từ backend.
+ * Việc cộng statsBoost (ảo) do Sidebar / frontend đảm nhiệm.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -60,8 +18,11 @@ export async function GET(request: NextRequest) {
 
     const base = getBackendBaseUrl();
     if (!base) {
-      console.warn('[api/server/stats] Thiếu BACKEND_API_URL — chỉ trả statsBoost local');
-      return boostOnlyResponse();
+      console.warn('[api/server/stats] Thiếu BACKEND_API_URL');
+      return NextResponse.json(
+        { success: false, message: 'Chưa cấu hình BACKEND_API_URL' },
+        { status: 503 }
+      );
     }
 
     const backendResponse = await fetch(getBackendUrl('/api/server/stats'), {
@@ -71,48 +32,23 @@ export async function GET(request: NextRequest) {
       signal: AbortSignal.timeout(10000),
     });
 
-    if (!backendResponse.ok) {
-      console.warn('[api/server/stats] backend HTTP', backendResponse.status);
-      return boostOnlyResponse();
+    const text = await backendResponse.text();
+    let payload: unknown = null;
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = { success: false, message: 'Backend trả về không phải JSON' };
     }
 
-    const payload = await backendResponse.json();
-    const raw = (payload?.data ?? payload ?? {}) as Record<string, unknown>;
-    const alreadyBoosted = raw.real != null || raw.boost != null || raw.source != null;
-
-    if (alreadyBoosted) {
-      return NextResponse.json(payload, {
-        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' },
-      });
-    }
-
-    const boost = readLocalBoost();
-    const real = {
-      accountCount: toNonNegInt(raw.accountCount ?? raw.totalAccounts),
-      characterCount: toNonNegInt(raw.characterCount ?? raw.totalCharacters),
-      guildCount: toNonNegInt(raw.guildCount ?? raw.totalGuilds),
-      onlineCount: toNonNegInt(raw.onlineCount ?? raw.onlinePlayers),
-    };
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: {
-          accountCount: real.accountCount + boost.totalAccounts,
-          characterCount: real.characterCount + boost.totalCharacters,
-          guildCount: real.guildCount + boost.totalGuilds,
-          onlineCount: real.onlineCount + boost.onlinePlayers,
-          real,
-          boost,
-          source: 'api+boost',
-        },
-      },
-      {
-        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' },
-      }
-    );
+    return NextResponse.json(payload, {
+      status: backendResponse.ok ? 200 : backendResponse.status,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch (error) {
     console.error('[api/server/stats]', error);
-    return boostOnlyResponse();
+    return NextResponse.json(
+      { success: false, message: 'Không kết nối được backend thống kê' },
+      { status: 502 }
+    );
   }
 }
