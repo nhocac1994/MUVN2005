@@ -172,11 +172,19 @@ export default function GuildRankingTable({ endpoint }: GuildRankingTableProps) 
                 </span>
               </span>
               <span className="we-guild-img-master">{guild.guildMaster || '—'}</span>
-              <span className="we-guild-img-members" data-prefix={`${t('table.membersShort')} `}>
-                {Number(guild.memberCount || 0).toLocaleString()}
-              </span>
-              <span className="we-guild-img-score" data-prefix={`${t('table.score')} `}>
-                {Number(guild.score || 0).toLocaleString()}
+              <span className="we-guild-img-meta">
+                <span className="we-guild-img-members">
+                  <span className="we-rank-img-meta-label">{t('table.membersShort')}</span>
+                  <span className="we-rank-img-meta-value">
+                    {Number(guild.memberCount || 0).toLocaleString()}
+                  </span>
+                </span>
+                <span className="we-guild-img-score">
+                  <span className="we-rank-img-meta-label">{t('table.score')}</span>
+                  <span className="we-rank-img-meta-value">
+                    {Number(guild.score || 0).toLocaleString()}
+                  </span>
+                </span>
               </span>
             </div>
           );

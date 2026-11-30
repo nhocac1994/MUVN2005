@@ -1666,6 +1666,31 @@
   border-bottom: 3px solid var(--we-red);
 }
 
+@media (max-width: 640px) {
+  .we-page-title {
+    font-size: 17px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+  }
+
+  .we-content-area {
+    padding: 12px 6px 20px;
+  }
+
+  .we-content-panel {
+    padding: 12px 8px 14px;
+  }
+
+  .we-box-body {
+    padding: 10px 8px;
+  }
+
+  .we-subpage nav {
+    margin-bottom: 6px !important;
+    font-size: 11px !important;
+  }
+}
+
 /* Download rows */
 .we-download-row {
   display: flex;
@@ -2127,6 +2152,10 @@
   font-weight: 600;
 }
 
+.we-rank-img-meta {
+  display: contents;
+}
+
 .we-rank-img-level,
 .we-rank-img-score {
   text-align: center;
@@ -2135,27 +2164,65 @@
   color: #333;
 }
 
+.we-rank-img-meta-label {
+  display: none;
+}
+
 .we-rank-img-score {
   color: var(--we-red);
   font-size: 16px;
 }
 
+.we-rank-img-score .we-rank-img-meta-value {
+  color: var(--we-red);
+}
+
 @media (max-width: 640px) {
+  .we-rank-page {
+    gap: 10px;
+  }
+
+  .we-rank-search {
+    min-width: 0;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .we-rank-search-btn,
+  .we-rank-search-clear {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .we-rank-tab {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .we-rank-img-list {
+    gap: 6px;
+  }
+
   .we-rank-img-head {
     display: none;
   }
 
   .we-rank-img-row {
-    grid-template-columns: 40px 64px minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: 28px 44px minmax(0, 1fr);
     grid-template-areas:
       'rank avatar name'
       'rank avatar meta';
-    gap: 8px 10px;
-    padding: 10px;
+    gap: 4px 8px;
+    padding: 8px;
+    align-items: center;
   }
 
   .we-rank-img-rank {
     grid-area: rank;
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
   }
 
   .we-rank-img-avatar {
@@ -2164,42 +2231,62 @@
 
   .we-rank-img-nameblock {
     grid-area: name;
+    gap: 1px;
+  }
+
+  .we-rank-img-name {
+    font-size: 13.5px;
+    gap: 4px;
+  }
+
+  .we-rank-img-class {
+    font-size: 11px;
+  }
+
+  .we-rank-img-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
   }
 
   .we-rank-img-level,
   .we-rank-img-score {
-    grid-area: meta;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 0;
     text-align: left;
+    font-size: 12.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .we-rank-img-meta-label {
+    display: inline;
+    color: #888;
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .we-rank-img-meta-value {
+    font-weight: 800;
     font-size: 13px;
-  }
-
-  .we-rank-img-level {
-    display: inline;
-  }
-
-  .we-rank-img-score {
-    display: inline;
-    margin-left: 12px;
-  }
-
-  .we-rank-img-score::before {
-    content: attr(data-prefix);
-    color: #999;
-    font-weight: 600;
-    font-size: 11px;
-  }
-
-  .we-rank-img-level::before {
-    content: attr(data-prefix);
-    color: #999;
-    font-weight: 600;
-    font-size: 11px;
+    color: #222;
   }
 
   .we-rank-img-portrait.we-class-icon,
   .we-rank-img-portrait {
-    width: 56px !important;
-    height: 56px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  /* Trang xếp hạng: bớt lề trong box trên mobile */
+  .we-rank-page.we-box-body,
+  .we-box-body.we-rank-page {
+    padding: 10px 8px;
   }
 }
 
@@ -2319,6 +2406,10 @@
   word-break: break-word;
 }
 
+.we-guild-img-meta {
+  display: contents;
+}
+
 .we-guild-img-members,
 .we-guild-img-score {
   text-align: center;
@@ -2332,30 +2423,48 @@
   font-size: 16px;
 }
 
+.we-guild-img-score .we-rank-img-meta-value {
+  color: var(--we-red);
+}
+
 @media (max-width: 720px) {
   .we-guild-img-head {
     display: none;
   }
 
   .we-guild-img-row {
-    grid-template-columns: 40px 64px minmax(0, 1fr);
+    grid-template-columns: 28px 44px minmax(0, 1fr);
     grid-template-areas:
       'rank logo name'
       'rank logo meta';
-    gap: 8px 10px;
-    padding: 10px;
+    gap: 4px 8px;
+    padding: 8px;
   }
 
   .we-guild-img-row .we-rank-img-rank {
     grid-area: rank;
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
   }
 
   .we-guild-img-logo {
     grid-area: logo;
   }
 
+  .we-guild-img-mark,
+  .we-guild-img-fallback {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+
   .we-guild-img-nameblock {
     grid-area: name;
+  }
+
+  .we-guild-img-name {
+    font-size: 13.5px;
   }
 
   .we-guild-img-master {
@@ -2364,38 +2473,40 @@
 
   .we-guild-img-master-mobile {
     display: block;
+    font-size: 11px;
+  }
+
+  .we-guild-img-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
   }
 
   .we-guild-img-members,
   .we-guild-img-score {
-    grid-area: meta;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 0;
     text-align: left;
-    font-size: 13px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .we-guild-img-meta .we-rank-img-meta-label {
     display: inline;
-  }
-
-  .we-guild-img-members::before {
-    content: attr(data-prefix);
-    color: #999;
+    color: #888;
     font-weight: 600;
     font-size: 11px;
   }
 
-  .we-guild-img-score {
-    margin-left: 12px;
-  }
-
-  .we-guild-img-score::before {
-    content: attr(data-prefix);
-    color: #999;
-    font-weight: 600;
-    font-size: 11px;
-  }
-
-  .we-guild-img-mark,
-  .we-guild-img-fallback {
-    width: 56px;
-    height: 56px;
+  .we-guild-img-meta .we-rank-img-meta-value {
+    font-weight: 800;
+    font-size: 13px;
+    color: #222;
   }
 }
 

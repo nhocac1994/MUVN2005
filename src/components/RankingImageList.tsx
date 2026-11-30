@@ -64,11 +64,15 @@ export default function RankingImageList({
               </span>
               <span className="we-rank-img-class">{getMuClassName(char.class)}</span>
             </span>
-            <span className="we-rank-img-level" data-prefix={`${t('table.level')} `}>
-              {char.level ?? '—'}
-            </span>
-            <span className="we-rank-img-score" data-prefix={`${scoreLabel} `}>
-              {char.score.toLocaleString()}
+            <span className="we-rank-img-meta">
+              <span className="we-rank-img-level">
+                <span className="we-rank-img-meta-label">{t('table.level')}</span>
+                <span className="we-rank-img-meta-value">{char.level ?? '—'}</span>
+              </span>
+              <span className="we-rank-img-score">
+                <span className="we-rank-img-meta-label">{scoreLabel}</span>
+                <span className="we-rank-img-meta-value">{char.score.toLocaleString()}</span>
+              </span>
             </span>
           </button>
         );
