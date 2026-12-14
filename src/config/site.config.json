@@ -166,13 +166,13 @@
       { "id": "level", "enabled": true, "label": "Top Reset" },
       { "id": "killers", "enabled": true, "label": "Top Sát thủ" },
       { "id": "guild", "enabled": true, "label": "Top Bang hội" },
-      { "id": "online", "enabled": false, "label": "Top trực tuyến" },
-      { "id": "blood-castle", "enabled": false, "label": "Top Huyết Lâu" },
-      { "id": "devil-square", "enabled": false, "label": "Top Quảng Trường Quỷ" },
-      { "id": "chaos-castle", "enabled": false, "label": "Top Hỗn Nguyên Lâu" },
-      { "id": "kundun", "enabled": false, "label": "Top Săn Kundun" },
-      { "id": "erohim", "enabled": false, "label": "Top Săn Erohim" },
-      { "id": "red-dragon", "enabled": false, "label": "Top Săn Rồng Đỏ" }
+      { "id": "online", "enabled": true, "label": "Top trực tuyến" },
+      { "id": "blood-castle", "enabled": true, "label": "Top Huyết Lâu" },
+      { "id": "devil-square", "enabled": true, "label": "Top Quảng Trường Quỷ" },
+      { "id": "chaos-castle", "enabled": true, "label": "Top Hỗn Nguyên Lâu" },
+      { "id": "kundun", "enabled": true, "label": "Top Săn Kundun" },
+      { "id": "erohim", "enabled": true, "label": "Top Săn Erohim" },
+      { "id": "red-dragon", "enabled": true, "label": "Top Săn Rồng Đỏ" }
     ]
   },
   "expRate": "100%",
